@@ -37,69 +37,40 @@ It needs these touchpad settings (names vary slightly per desktop):
 
 ## Install
 
-The patches are written against **libinput 1.32.0**. They only touch
-`src/evdev-mt-touchpad-tap.c` and `src/evdev-mt-touchpad-buttons.c` and should apply to nearby
-versions, but may need small adjustments on much older or newer ones.
-
-### Arch Linux, CachyOS, EndeavourOS, Manjaro
-
-Build the package from this repo (it replaces `libinput` / `libinput-tools`):
+Works on **Arch Linux and derivatives** (CachyOS, EndeavourOS, Manjaro, ...) and **Fedora**:
 
 ```sh
-git clone https://github.com/cgiangreco/libinput-tuned.git
-cd libinput-tuned
-makepkg -si
+curl -fsSLO https://raw.githubusercontent.com/cgiangreco/libinput-tuned/main/install.sh
+bash install.sh
 ```
 
-Then log out and back in (the compositor loads libinput at login).
+Then log out and back in. Run it as your normal user; it asks for `sudo` when needed.
 
-To go back to the stock driver: `sudo pacman -S libinput libinput-tools`.
+- **Arch:** installs the packages from the [latest release](https://github.com/cgiangreco/libinput-tuned/releases/latest)
+  (`bash install.sh --build` builds them on your machine instead). They replace `libinput` and
+  `libinput-tools`. Also available in the AUR: `paru -S libinput-tuned` / `yay -S libinput-tuned`.
+- **Fedora:** rebuilds Fedora's own libinput package with the patches (takes a few minutes).
 
-`makepkg` verifies the signed upstream source with the libinput maintainer's key. If it complains
-about an unknown key, import it once: `gpg --recv-keys 3C2C43D9447D5938EF4551EBE23B7E70B467F0BF`.
+To go back to the stock libinput: `bash install.sh --uninstall`.
 
-### Fedora (not tested yet)
+### Updates
 
-Rebuild Fedora's own libinput package with the two patches:
+New libinput versions are picked up automatically: a daily GitHub Action builds each new release
+with the patches, publishes it here and in the AUR, and opens an issue if a patch needs adjusting.
 
-```sh
-sudo dnf install rpm-build rpmdevtools dnf-plugins-core
-dnf download --source libinput
-rpm -i libinput-*.src.rpm
-cp 0001-two-finger-tap-complete-click.patch 0002-clickfinger-corner-right-click.patch ~/rpmbuild/SOURCES/
-```
-
-In `~/rpmbuild/SPECS/libinput.spec`, add these lines below the existing `Source`/`Patch` lines:
-
-```
-Patch9001: 0001-two-finger-tap-complete-click.patch
-Patch9002: 0002-clickfinger-corner-right-click.patch
-```
-
-Then build and install:
-
-```sh
-sudo dnf builddep ~/rpmbuild/SPECS/libinput.spec
-rpmbuild -bb --nocheck ~/rpmbuild/SPECS/libinput.spec
-sudo dnf install ~/rpmbuild/RPMS/x86_64/libinput-[0-9]*.rpm
-```
-
-Log out and back in. A Fedora update of `libinput` replaces the patched version; rebuild after
-updates, or hold it with `sudo dnf versionlock add libinput` (built into dnf5; on older Fedora
-install `python3-dnf-plugin-versionlock` first).
-To undo: `sudo dnf distro-sync libinput`.
+- **AUR:** your AUR helper updates `libinput-tuned` with the rest of the system.
+- **Release packages / `install.sh` on Arch:** a normal system update keeps libinput-tuned (it
+  replaces `libinput`), but doesn't update it; run `install.sh` again for a new version.
+- **Fedora:** a Fedora update of `libinput` replaces the patched version. Keep it with
+  `sudo dnf versionlock add libinput` (on older Fedora install `python3-dnf-plugin-versionlock`
+  first) and run `install.sh` again when you want to update.
 
 ### Other distributions
 
-Apply the patches to your distribution's libinput source package the same way and rebuild it.
-Installing a self-built libinput over the distribution's files with `meson install` also works but
-is overwritten by the next update and is easy to get wrong, so the package route is recommended.
-
-## Why `--nocheck` / no test run?
-
-libinput's own test suite checks two-finger tap-and-drag, which the first patch removes on purpose,
-so those tests fail. The Arch package skips the test run for that reason; on Fedora, build with
-`--nocheck`.
+The patches are written against **libinput 1.32.0** and only touch
+`src/evdev-mt-touchpad-tap.c` and `src/evdev-mt-touchpad-buttons.c`. Apply them to your
+distribution's libinput source package and rebuild it. Skip the test suite (`--nocheck` or similar):
+libinput's tests check two-finger tap-and-drag, which the first patch removes on purpose.
 
 ## Upstream
 

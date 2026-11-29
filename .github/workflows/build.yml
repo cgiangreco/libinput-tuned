@@ -1,0 +1,40 @@
+# Build check on every push / pull request: Arch package and Fedora RPM rebuild.
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  arch:
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    steps:
+      - name: Prepare build user
+        run: |
+          pacman -Syu --noconfirm git
+          useradd -m builder
+          echo 'builder ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/builder
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          chown -R builder .
+          sudo -u builder gpg --keyserver hkps://keyserver.ubuntu.com --recv-keys 3C2C43D9447D5938EF4551EBE23B7E70B467F0BF
+          sudo -u builder ./install.sh --build-only
+
+  fedora:
+    runs-on: ubuntu-latest
+    container: fedora:latest
+    steps:
+      - name: Prepare build user
+        run: |
+          dnf install -y git sudo python3
+          useradd -m builder
+          echo 'builder ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/builder
+      - uses: actions/checkout@v4
+      - name: Rebuild Fedora's libinput with the patches
+        run: |
+          chown -R builder .
+          sudo -u builder ./install.sh --build-only
