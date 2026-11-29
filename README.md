@@ -88,8 +88,12 @@ tap-and-drag),
 [KDE #460102](https://bugs.kde.org/show_bug.cgi?id=460102) and
 [KDE #468231](https://bugs.kde.org/show_bug.cgi?id=468231) (right click with both two fingers and the
 corner). Desktops can only offer settings that libinput provides, so the proper fix is in libinput
-itself. [`UPSTREAM.md`](UPSTREAM.md) contains a proposal to add both behaviours to libinput as
-opt-in settings.
+itself. Both changes are proposed upstream as opt-in settings:
+
+- [libinput #1380](https://gitlab.freedesktop.org/libinput/libinput/-/work_items/1380): option to
+  disable tap-and-drag for multi-finger taps
+- [libinput #1381](https://gitlab.freedesktop.org/libinput/libinput/-/work_items/1381): clickfinger
+  plus right click in the bottom-right corner
 
 ## License
 

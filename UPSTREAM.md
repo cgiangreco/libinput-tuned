@@ -1,70 +1,116 @@
-# Proposal for libinput upstream
+# Upstream proposals
 
-Draft for an issue on <https://gitlab.freedesktop.org/libinput/libinput/-/issues>.
-libinput prefers discussing behaviour changes in an issue before a merge request, so this asks
-whether these would be acceptable as **opt-in configuration options** (defaults unchanged).
+Both changes were proposed to libinput as opt-in settings (defaults unchanged), one issue per
+feature, using libinput's feature request template:
+
+| Patch | Issue |
+|---|---|
+| `0001-two-finger-tap-complete-click.patch` | [libinput #1380](https://gitlab.freedesktop.org/libinput/libinput/-/work_items/1380): Option to disable tap-and-drag for multi-finger taps (two-finger tap + move can activate context menu entries) |
+| `0002-clickfinger-corner-right-click.patch` | [libinput #1381](https://gitlab.freedesktop.org/libinput/libinput/-/work_items/1381): Clickfinger: also allow right click in the bottom-right corner (like Windows precision touchpads) |
+
+If either is accepted, the next step is a merge request that turns the patch into a config option
+with tests and documentation.
+
+The text as posted is below.
 
 ---
 
-**Title:** Touchpad: options for "no tap-and-drag after multi-finger taps" and "clickfinger + bottom-right corner"
+## #1380: Option to disable tap-and-drag for multi-finger taps
 
 ### Summary
 
-Two touchpad behaviours regularly surprise users coming from Windows and lead to accidental
-actions. I'd like to propose two opt-in options to address them, and I have a working
-implementation (patches below) that I'd be happy to turn into a merge request with config API,
-tests and documentation if the direction is acceptable.
+An option to limit tap-and-drag to one-finger taps, so that two- and three-finger taps are always
+a complete click. Today, a two-finger tap followed by moving the pointer can accidentally activate
+an entry in the context menu that the tap just opened, at normal speed. The only workaround is
+disabling tap-and-drag completely, which also removes one-finger tap-and-drag.
 
-### 1. Two-finger tap followed by moving activates context-menu entries
+I have a working implementation (as a hard-coded patch, see below) and would do the work for a
+merge request (config option, tests, docs) if the direction is acceptable.
 
-Steps:
-1. Tap-to-click and tap-and-drag enabled (both are common defaults in desktops).
-2. Two-finger tap to open a context menu (the menu opens on the right-button press).
-3. Within the drag timeout (160 ms + 2 × 20 ms), put one finger down to move to an entry.
-4. Lift the finger over an entry: the entry is activated.
+### Feature details
 
-What happens: after a two-finger tap the right button stays pressed for the drag timeout so the tap
-can become a two-finger tap-and-drag (`TAP_STATE_2FGTAP_TAPPED`). The second touch starts a drag with
-the right button held, and lifting releases it over the entry. Qt and GTK menus activate the entry
-under a button release.
+What happens today, with tap-to-click and tap-and-drag enabled (common desktop defaults):
 
-This is reproducible at normal speed and is a common complaint, e.g.
-[Launchpad #1990287](https://bugs.launchpad.net/ubuntu/+source/libinput/+bug/1990287). The only
-current workaround is disabling tap-and-drag completely, which also removes one-finger tap-and-drag;
-users have asked desktops for separate settings
-([KDE #472215](https://bugs.kde.org/show_bug.cgi?id=472215)), which desktops can't offer without
-libinput support.
+1. Two-finger tap: libinput sends the right button press and keeps it held for the drag timeout
+   (160 ms + 2 × 20 ms), so the tap can become a two-finger tap-and-drag (`TAP_STATE_2FGTAP_TAPPED`).
+2. The context menu opens on that press.
+3. The user puts a finger down within the timeout to move to an entry: this starts a drag with the
+   right button still held.
+4. Lifting the finger over an entry releases the button there. Qt and GTK menus activate the entry
+   under a button release, e.g. "Paste" in a file manager.
 
-**Proposal:** an option to restrict tap-and-drag to one-finger taps, e.g.
-`libinput_device_config_tap_set_drag_fingers(device, 1)` or an enum like
-`LIBINPUT_CONFIG_DRAG_ENABLED_SINGLE_FINGER`. With it, two- and three-finger taps send press and
-release at once (exactly the current `drag_enabled == false` path for those states).
+Proposed option, e.g. `libinput_device_config_tap_set_drag_fingers()` or a new value like
+`LIBINPUT_CONFIG_DRAG_ENABLED_SINGLE_FINGER` for `libinput_device_config_tap_set_drag_enabled()`:
 
-### 2. Right click with both two fingers and the bottom-right corner
+- one-finger tap-and-drag works as today
+- two- and three-finger taps send press and release at once, i.e. the existing
+  `drag_enabled == false` path, only for the multi-finger tapped states
+- default unchanged
 
-Clickfinger and button areas are mutually exclusive click methods. Many users expect both: two
-fingers anywhere **and** the bottom-right corner give a right click (the Windows precision touchpad
-behaviour). Requests: [KDE #460102](https://bugs.kde.org/show_bug.cgi?id=460102),
-[KDE #468231](https://bugs.kde.org/show_bug.cgi?id=468231).
+Desktops could then offer separate settings, which users have asked for
+(KDE: https://bugs.kde.org/show_bug.cgi?id=472215). Related report of the misclick:
+https://bugs.launchpad.net/ubuntu/+source/libinput/+bug/1990287
 
-**Proposal:** an additional click method, e.g. `LIBINPUT_CONFIG_CLICK_METHOD_CLICKFINGER_AREAS`,
-or a clickfinger option: in clickfinger mode, a click with a single touch in the bottom-right
-software-button area is a right click; everything else follows clickfinger rules.
+Implementation (3 hunks in `evdev-mt-touchpad-tap.c`, against 1.32.0, used daily):
+https://github.com/cgiangreco/libinput-tuned/blob/main/0001-two-finger-tap-complete-click.patch
 
-Implementation detail found while testing: a touch in the bottom strip is usually classified as a
-possible thumb and excluded from the finger count, so the check has to count physical touches
+### Affected Hardware
+
+Touchpads with tapping enabled (clickpads and touchpads with physical buttons). Tested on an ASUS
+ROG Zephyrus G14 (GA403UV, ASUP1208:00 093A:3011 touchpad), KDE Plasma 6, Wayland.
+
+### Implementation in Other Systems
+
+Windows precision touchpads: a two-finger tap is always a complete right click; there is no
+two-finger tap-and-drag, so the misclick above can't happen. One-finger tap-and-drag
+("tap twice and drag") exists. macOS: two-finger tap is a secondary click; dragging is a separate
+setting (three-finger drag or "drag lock" style dragging), not a continuation of a two-finger tap.
+
+
+---
+
+## #1381: Clickfinger: also allow right click in the bottom-right corner
+
+### Summary
+
+An option (or click method) that combines clickfinger with a right-click area: two fingers
+anywhere give a right click (as with clickfinger today) **and** a one-finger press in the
+bottom-right corner gives a right click too. Today users have to choose between the two click
+methods, while many are used to both at once.
+
+I have a working implementation (as a hard-coded patch, see below) and would do the work for a
+merge request (config option, tests, docs) if the direction is acceptable.
+
+### Feature details
+
+1. New click method, e.g. `LIBINPUT_CONFIG_CLICK_METHOD_CLICKFINGER_AREAS`, or an option for the
+   clickfinger method.
+2. When it's active and the clickpad is pressed:
+   - a single touch inside the bottom-right software-button area (same geometry as
+     `tp_init_softbuttons()`: bottom 10 mm or 15 %, right half) → right button
+   - otherwise the clickfinger rules apply (1 finger = left, 2 = right, 3 = middle, or the
+     configured clickfinger map)
+3. Default unchanged.
+
+Detail found while implementing: a touch in the bottom strip is usually classified as a possible
+thumb and excluded from the finger count, so the corner check has to count physical touches
 rather than fingers.
 
-### Implementation
+Requests on the desktop side, which can't offer it without libinput:
+https://bugs.kde.org/show_bug.cgi?id=460102, https://bugs.kde.org/show_bug.cgi?id=468231
 
-Working patches against 1.32.0 (hard-coded behaviour, no config option yet), used daily on an ASUS
-ROG Zephyrus G14 (ASUP1208 touchpad) with KDE Plasma 6 on Wayland:
-https://github.com/cgiangreco/libinput-tuned
+Implementation (`evdev-mt-touchpad-buttons.c`, against 1.32.0, used daily):
+https://github.com/cgiangreco/libinput-tuned/blob/main/0002-clickfinger-corner-right-click.patch
 
-- `0001-two-finger-tap-complete-click.patch`: 2fg/3fg taps always complete (3 hunks in
-  `evdev-mt-touchpad-tap.c`).
-- `0002-clickfinger-corner-right-click.patch`: corner right click in clickfinger mode
-  (`evdev-mt-touchpad-buttons.c`).
+### Affected Hardware
 
-If either is acceptable as an option, I'd add the config API, `libinput` tool support, tests and
-documentation in a merge request.
+Clickpads (touchpads without separate physical buttons). Tested on an ASUS ROG Zephyrus G14
+(GA403UV, ASUP1208:00 093A:3011 touchpad), KDE Plasma 6, Wayland.
+
+### Implementation in Other Systems
+
+Windows precision touchpads: both work at the same time by default; two-finger press anywhere and
+a press in the bottom-right corner are both right clicks (the corner can be turned off in the
+settings). macOS: secondary click is configurable as two-finger click or bottom-right/left corner,
+one at a time.
+
