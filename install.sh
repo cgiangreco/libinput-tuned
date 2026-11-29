@@ -66,7 +66,7 @@ arch_build() {
     local dir; dir=$(source_dir)
     say "Building from source in $dir"
     (cd "$dir" && makepkg -sf --noconfirm)
-    PKGS=$(cd "$dir" && makepkg --packagelist)
+    PKGS=$(cd "$dir" && makepkg --packagelist | grep -v -- "-debug-")   # skip debug symbols package
 }
 
 arch_release_packages() {
@@ -76,7 +76,7 @@ arch_release_packages() {
     urls=$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest" |
         python3 -I -c 'import json,sys
 for a in json.load(sys.stdin).get("assets", []):
-    if a["name"].endswith(".pkg.tar.zst"): print(a["browser_download_url"])') || true
+    if a["name"].endswith(".pkg.tar.zst") and "-debug-" not in a["name"]: print(a["browser_download_url"])') || true
     [ -n "$urls" ] || die "no release packages found; run with --build to build from source"
     PKGS=""
     while read -r url; do

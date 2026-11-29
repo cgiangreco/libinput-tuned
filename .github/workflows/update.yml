@@ -89,7 +89,7 @@ jobs:
           tag="v${{ steps.build.outputs.version }}"
           git config user.name "cgiangreco"
           git config user.email "giangreco.christian@gmail.com"
-          gh release create "$tag" *.pkg.tar.zst --repo "$GITHUB_REPOSITORY" \
+          gh release create "$tag" $(ls *.pkg.tar.zst | grep -v -- -debug-) --repo "$GITHUB_REPOSITORY" \
             --target "$(git rev-parse HEAD)" --title "libinput-tuned ${{ steps.build.outputs.version }}" \
             --notes "libinput ${{ steps.build.outputs.version }} with the libinput-tuned patches.
 
