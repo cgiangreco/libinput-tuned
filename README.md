@@ -48,7 +48,7 @@ Then log out and back in. Run it as your normal user; it asks for `sudo` when ne
 
 - **Arch:** installs the packages from the [latest release](https://github.com/cgiangreco/libinput-tuned/releases/latest)
   (`bash install.sh --build` builds them on your machine instead). They replace `libinput` and
-  `libinput-tools`. Also available in the AUR: `paru -S libinput-tuned` / `yay -S libinput-tuned`.
+  `libinput-tools`.
 - **Fedora:** rebuilds Fedora's own libinput package with the patches (takes a few minutes).
 
 To go back to the stock libinput: `bash install.sh --uninstall`.
@@ -56,9 +56,8 @@ To go back to the stock libinput: `bash install.sh --uninstall`.
 ### Updates
 
 New libinput versions are picked up automatically: a daily GitHub Action builds each new release
-with the patches, publishes it here and in the AUR, and opens an issue if a patch needs adjusting.
+with the patches, publishes it here, and opens an issue if a patch needs adjusting.
 
-- **AUR:** your AUR helper updates `libinput-tuned` with the rest of the system.
 - **Release packages / `install.sh` on Arch:** a normal system update keeps libinput-tuned (it
   replaces `libinput`), but doesn't update it; run `install.sh` again for a new version.
 - **Fedora:** a Fedora update of `libinput` replaces the patched version. Keep it with
