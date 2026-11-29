@@ -1,40 +1,26 @@
 # libinput-tuned
 
 A patched [libinput](https://gitlab.freedesktop.org/libinput/libinput) that removes two touchpad
-annoyances people notice when they switch from Windows to Linux. The goal is a touchpad that feels
-like the one you're used to: no accidental clicks in context menus, and right click where you
-expect it.
+differences people notice when they switch from Windows to Linux. The goal is to make the touchpad
+feel like the one you're used to: no more accidental clicks in context menus, and right click in the
+bottom-right corner works again.
 
-Both changes are small, touch only the touchpad code, and keep every timing value and default of
-upstream libinput.
+Both changes are small, touch only the touchpad code, and keep all of libinput's timings and defaults.
 
 ## What it changes
 
-### 1. Two-finger tap no longer clicks context-menu entries by itself
+**1. A two-finger tap is always a complete click.**
+With stock libinput, opening a context menu with a two-finger tap and then moving to an entry at
+normal speed can click that entry without you clicking, for example pasting accidentally. After a
+two-finger tap, libinput keeps the right button held for about 200 ms so the tap can turn into a
+drag; if your finger touches the pad again in that time, the button is released over the menu entry
+and the menu takes it as a click. Two- and three-finger taps now send the full click at once, like on
+Windows. One-finger tap-and-drag still works.
 
-**The problem:** two-finger tap to open a context menu, move to an entry at normal speed, and the
-entry gets activated even though you never clicked it. Typical victim: *Paste* in the file manager.
-
-**Why it happens:** after a two-finger tap, libinput sends *right button pressed* and keeps it held
-for a short time (about 200 ms), so the tap can turn into a two-finger tap-and-drag. The context menu
-opens on that press. If your finger touches the touchpad again within that time to move the pointer,
-you are dragging **with the right button still held**, and lifting the finger over a menu entry
-releases the button there. Menus treat that release as a click.
-
-**The fix:** two- and three-finger taps are always a complete click (press and release at once), as
-on Windows, which has no two-finger tap-and-drag. **One-finger tap-and-drag still works** (moving
-windows, selecting text).
-
-### 2. Bottom-right corner is a right click, even with "two-finger click" enabled
-
-**The problem:** libinput makes you choose between two ways to right-click with a physical press:
-*two fingers anywhere* ("clickfinger") or *the bottom-right corner* ("button areas"). Windows does
-both. With clickfinger selected, pressing the bottom-right corner gives a left click.
-
-**The fix:** with clickfinger selected, a press with one finger in the bottom-right corner is a right
-click. The corner is the same area libinput uses for its button-area mode (the bottom 10 mm of the
-touchpad, or 15 % on small ones, right half). Two fingers anywhere is still a right click, everything
-else a left click.
+**2. The bottom-right corner is a right click, also with "two-finger click" enabled.**
+libinput makes you choose between *two fingers anywhere* and *the bottom-right corner* for right
+clicks; Windows does both. With two-finger click enabled, a one-finger press in the bottom-right
+corner (bottom 10 mm, right half) is now a right click too.
 
 ## Which desktops does it work with?
 
