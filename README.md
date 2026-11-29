@@ -73,8 +73,8 @@ libinput's tests check two-finger tap-and-drag, which the first patch removes on
 
 ## Disclaimer
 
-This replaces a core system component (libinput, the input library your desktop uses) with a patched build. It's tested on my
-own machines, but use it at your own risk: I'm not responsible for any problems it causes. If
+This replaces a core system component (libinput, the input library your desktop uses) with a patched build. It's tested on
+CachyOS (Arch) with KDE Plasma 6 and on Fedora with GNOME, but use it at your own risk: I'm not responsible for any problems it causes. If
 something goes wrong, `bash install.sh --uninstall` (or your package manager) brings back the stock
 libinput; if the touchpad stops working, a USB mouse or the keyboard still let you do that.
 
