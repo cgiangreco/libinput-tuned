@@ -71,6 +71,13 @@ The patches are written against **libinput 1.32.0** and only touch
 distribution's libinput source package and rebuild it. Skip the test suite (`--nocheck` or similar):
 libinput's tests check two-finger tap-and-drag, which the first patch removes on purpose.
 
+## Disclaimer
+
+This replaces a core system component (the input driver) with a patched build. It's tested on my
+own machines, but use it at your own risk: I'm not responsible for any problems it causes. If
+something goes wrong, `bash install.sh --uninstall` (or your package manager) brings back the stock
+libinput; if the touchpad stops working, a USB mouse or the keyboard still let you do that.
+
 ## Upstream
 
 These behaviours are reported in several places, for example
