@@ -1,0 +1,59 @@
+pkgbase = libinput-tuned
+	pkgdesc = libinput with touchpad tweaks that remove common annoyances for people coming from Windows
+	pkgver = 1.32.0
+	pkgrel = 1
+	url = https://wayland.freedesktop.org/libinput/doc/latest/
+	arch = x86_64
+	license = MIT
+	makedepends = cairo
+	makedepends = check
+	makedepends = git
+	makedepends = glib2
+	makedepends = gtk4
+	makedepends = libx11
+	makedepends = meson
+	makedepends = python
+	makedepends = python-libevdev
+	makedepends = python-pyudev
+	makedepends = python-yaml
+	makedepends = wayland
+	makedepends = wayland-protocols
+	depends = glibc
+	depends = libevdev
+	depends = libgcc
+	depends = libwacom
+	depends = lua
+	depends = mtdev
+	depends = systemd-libs
+	source = git+https://gitlab.freedesktop.org/libinput/libinput.git?signed#tag=1.32.0
+	source = 0001-two-finger-tap-complete-click.patch
+	source = 0002-clickfinger-corner-right-click.patch
+	validpgpkeys = 3C2C43D9447D5938EF4551EBE23B7E70B467F0BF
+	b2sums = 0282e8b3c5b1cd1ac68c0b5d9dba67f60c69e747d28bef5eb911e60687238b0beb7ceb2dac6cad80ad511f8eb8ee461cc58964cbbd529c57b28872ed7666dd71
+	b2sums = 61e424f5864c774a924656da7242e54eb55e7accda35274ffbdf0ea307e63bcd3cc9371a667ccd014bf41c9d5098ab86ed375abf60e1d407043e280d80918bf2
+	b2sums = eb8d091c97f6bab3b55c3275bb3f6a0ca41e09fa05277baa0172ac07d92472f9b3c980a26e7d0e34169c861aefa168eb577dd4b5d792a72aee26a73d46dc4185
+
+pkgname = libinput-tuned
+	optdepends = libinput-tools-tuned: debug utilities
+	provides = libinput=1.32.0
+	provides = libinput.so
+	conflicts = libinput
+
+pkgname = libinput-tools-tuned
+	pkgdesc = libinput with touchpad tweaks that remove common annoyances for people coming from Windows (debug utilities)
+	depends = cairo
+	depends = glib2
+	depends = glibc
+	depends = gtk4
+	depends = libevdev
+	depends = libgcc
+	depends = libinput-tuned
+	depends = libx11
+	depends = python
+	depends = python-libevdev
+	depends = python-pyudev
+	depends = python-yaml
+	depends = systemd-libs
+	depends = wayland
+	provides = libinput-tools=1.32.0
+	conflicts = libinput-tools

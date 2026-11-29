@@ -1,0 +1,6 @@
+# makepkg output
+src/
+pkg/
+libinput/
+*.pkg.tar.*
+*.log

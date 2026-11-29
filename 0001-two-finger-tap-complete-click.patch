@@ -1,0 +1,121 @@
+From d675b84e366d2fbdca32e554c64276c7cbd61359 Mon Sep 17 00:00:00 2001
+From: cgiangreco <giangreco.christian@gmail.com>
+Date: Sun, 29 Nov 2026 10:34:53 +0100
+Subject: [PATCH 1/2] touchpad: make two- and three-finger taps a complete
+ click
+
+After a two-finger tap the right button stays pressed for the drag
+timeout so the tap can turn into a two-finger tap-and-drag. Context
+menus open on that press. If the user touches the touchpad again inside
+that window to move to a menu entry, the drag starts with the right
+button still held, and lifting the finger over an entry releases the
+button there, which activates the entry (e.g. "Paste" in a file manager).
+
+This happens at normal speed and is a common surprise for users coming
+from other systems, where a two-finger tap is always a complete click.
+
+Send press and release immediately for two- and three-finger taps, the
+same as when tap-and-drag is disabled. One-finger tap-and-drag is
+unchanged.
+---
+ src/evdev-mt-touchpad-tap.c | 58 +++++++++++++++----------------------
+ 1 file changed, 23 insertions(+), 35 deletions(-)
+
+diff --git a/src/evdev-mt-touchpad-tap.c b/src/evdev-mt-touchpad-tap.c
+index 565f2914..a7c07e26 100644
+--- a/src/evdev-mt-touchpad-tap.c
++++ b/src/evdev-mt-touchpad-tap.c
+@@ -454,20 +454,20 @@ tp_tap_touch2_release_handle_event(struct tp_dispatch *tp,
+ 		tp_tap_clear_timer(tp);
+ 		break;
+ 	case TAP_EVENT_RELEASE:
++		/* Windows-like: a two-finger tap is always a complete click.
++		 * Upstream keeps the button pressed for the drag timeout so the
++		 * tap can turn into a two-finger tap-and-drag; touching again in
++		 * that window drags with the right button held and releasing it
++		 * over a context-menu item activates that item. */
+ 		tp_tap_notify(tp,
+ 			      tp->tap.saved_press_time,
+ 			      2,
+ 			      LIBINPUT_BUTTON_STATE_PRESSED);
+-		if (tp->tap.drag_enabled) {
+-			tp->tap.state = TAP_STATE_2FGTAP_TAPPED;
+-			tp_tap_set_drag_timer(tp, time, 2);
+-		} else {
+-			tp_tap_notify(tp,
+-				      tp->tap.saved_release_time,
+-				      2,
+-				      LIBINPUT_BUTTON_STATE_RELEASED);
+-			tp->tap.state = TAP_STATE_IDLE;
+-		}
++		tp_tap_notify(tp,
++			      tp->tap.saved_release_time,
++			      2,
++			      LIBINPUT_BUTTON_STATE_RELEASED);
++		tp->tap.state = TAP_STATE_IDLE;
+ 		break;
+ 	case TAP_EVENT_MOTION:
+ 		tp_tap_move_to_dead(tp, t);
+@@ -670,20 +670,16 @@ tp_tap_touch3_release2_handle_event(struct tp_dispatch *tp,
+ 		tp_tap_set_timer(tp, time);
+ 		break;
+ 	case TAP_EVENT_RELEASE:
++		/* Windows-like: no tap-and-drag after a three-finger tap */
+ 		tp_tap_notify(tp,
+ 			      tp->tap.saved_press_time,
+ 			      3,
+ 			      LIBINPUT_BUTTON_STATE_PRESSED);
+-		if (tp->tap.drag_enabled) {
+-			tp->tap.state = TAP_STATE_3FGTAP_TAPPED;
+-			tp_tap_set_drag_timer(tp, time, 3);
+-		} else {
+-			tp_tap_notify(tp,
+-				      tp->tap.saved_release_time,
+-				      3,
+-				      LIBINPUT_BUTTON_STATE_RELEASED);
+-			tp->tap.state = TAP_STATE_IDLE;
+-		}
++		tp_tap_notify(tp,
++			      tp->tap.saved_release_time,
++			      3,
++			      LIBINPUT_BUTTON_STATE_RELEASED);
++		tp->tap.state = TAP_STATE_IDLE;
+ 		break;
+ 	case TAP_EVENT_MOTION:
+ 		tp_tap_notify(tp,
+@@ -721,25 +717,17 @@ tp_tap_touch3_release2_handle_event(struct tp_dispatch *tp,
+ 	case TAP_EVENT_THUMB:
+ 		break;
+ 	case TAP_EVENT_PALM:
++		/* Windows-like: the resulting two-finger tap is a complete
++		 * click, no tap-and-drag (see tp_tap_touch2_release_handle_event) */
+ 		tp_tap_notify(tp,
+ 			      tp->tap.saved_press_time,
+ 			      2,
+ 			      LIBINPUT_BUTTON_STATE_PRESSED);
+-		if (tp->tap.drag_enabled) {
+-			/* Resetting the timer to the appropriate delay
+-			 * for a two-finger tap would be ideal, but the
+-			 * timestamp of the last real finger release is lost,
+-			 * so the in-progress similar delay for release
+-			 * of the finger which became a palm instead
+-			 * will have to do */
+-			tp->tap.state = TAP_STATE_2FGTAP_TAPPED;
+-		} else {
+-			tp_tap_notify(tp,
+-				      tp->tap.saved_release_time,
+-				      2,
+-				      LIBINPUT_BUTTON_STATE_RELEASED);
+-			tp->tap.state = TAP_STATE_IDLE;
+-		}
++		tp_tap_notify(tp,
++			      tp->tap.saved_release_time,
++			      2,
++			      LIBINPUT_BUTTON_STATE_RELEASED);
++		tp->tap.state = TAP_STATE_IDLE;
+ 		break;
+ 	case TAP_EVENT_PALM_UP:
+ 		break;
+-- 
+2.56.1
+
