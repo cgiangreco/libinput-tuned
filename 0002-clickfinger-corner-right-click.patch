@@ -1,4 +1,4 @@
-From 7269b5d5115da5ec0c070529761d6aacfa6d2b5d Mon Sep 17 00:00:00 2001
+From 0e43ddfbed66845cf181299ab63d8c2ca89871e2 Mon Sep 17 00:00:00 2001
 From: cgiangreco <giangreco.christian@gmail.com>
 Date: Sun, 29 Nov 2026 10:34:53 +0100
 Subject: [PATCH 2/2] touchpad: in clickfinger mode, right click in the
@@ -12,26 +12,30 @@ methods.
 
 In clickfinger mode, treat a click with a single touch in the
 bottom-right corner as a right click. The corner uses the same geometry
-as the software button areas (bottom 10 mm or 15%, right half). Count
-physical touches rather than fingers: a touch in the bottom strip is
-usually classified as a possible thumb and would not count as a finger.
+as the software button areas (bottom 10 mm or 15%, right half). In
+left-handed mode it's the bottom-left corner, as with the software
+buttons. Count physical touches rather than fingers: a touch in the
+bottom strip is usually classified as a possible thumb and would not
+count as a finger.
 ---
- src/evdev-mt-touchpad-buttons.c | 36 ++++++++++++++++++++++++++++++++-
- 1 file changed, 35 insertions(+), 1 deletion(-)
+ src/evdev-mt-touchpad-buttons.c | 45 ++++++++++++++++++++++++++++++++-
+ 1 file changed, 44 insertions(+), 1 deletion(-)
 
 diff --git a/src/evdev-mt-touchpad-buttons.c b/src/evdev-mt-touchpad-buttons.c
-index db3a33e8..40087e62 100644
+index db3a33e8..5b44412f 100644
 --- a/src/evdev-mt-touchpad-buttons.c
 +++ b/src/evdev-mt-touchpad-buttons.c
-@@ -1122,13 +1122,34 @@ out:
+@@ -1122,13 +1122,42 @@ out:
  	return within_distance;
  }
  
-+/* Windows-like: is this touch in the bottom-right "right button" corner?
++/* Windows-like: is this touch in the "right button" corner?
 + * Same geometry as the software button areas (bottom 10 mm or 15%, right half),
-+ * which aren't initialised in clickfinger mode, so compute it here. */
++ * which aren't initialised in clickfinger mode, so compute it here.
++ * In left-handed mode the corner is the bottom-left one, just like the
++ * software buttons, where left-handed swaps the two halves. */
 +static bool
-+tp_clickfinger_in_right_corner(struct tp_dispatch *tp, const struct tp_touch *t)
++tp_clickfinger_in_right_click_corner(struct tp_dispatch *tp, const struct tp_touch *t)
 +{
 +	double width, height;
 +	struct phys_coords mm;
@@ -44,7 +48,13 @@ index db3a33e8..40087e62 100644
 +	mm.x = width * 0.5;
 +	edges = evdev_device_mm_to_units(tp->device, &mm);
 +
-+	return t->point.y >= edges.y && t->point.x > edges.x;
++	if (t->point.y < edges.y)
++		return false;
++
++	if (tp->device->left_handed.enabled)
++		return t->point.x < edges.x;
++
++	return t->point.x > edges.x;
 +}
 +
  static evdev_usage_t
@@ -59,7 +69,7 @@ index db3a33e8..40087e62 100644
  	uint32_t button_map[2][3] = {
  		{ EVDEV_BTN_LEFT, EVDEV_BTN_RIGHT, EVDEV_BTN_MIDDLE },
  		{ EVDEV_BTN_LEFT, EVDEV_BTN_MIDDLE, EVDEV_BTN_RIGHT },
-@@ -1138,6 +1159,12 @@ tp_clickfinger_set_button(struct tp_dispatch *tp)
+@@ -1138,6 +1167,12 @@ tp_clickfinger_set_button(struct tp_dispatch *tp)
  		if (t->state != TOUCH_BEGIN && t->state != TOUCH_UPDATE)
  			continue;
  
@@ -72,15 +82,16 @@ index db3a33e8..40087e62 100644
  		if (tp_thumb_ignored(tp, t))
  			continue;
  
-@@ -1152,6 +1179,13 @@ tp_clickfinger_set_button(struct tp_dispatch *tp)
+@@ -1152,6 +1187,14 @@ tp_clickfinger_set_button(struct tp_dispatch *tp)
  			second = t;
  	}
  
 +	/* Windows-like: in clickfinger mode a click with a single touch in
-+	 * the bottom-right corner is a right click too (two fingers anywhere
-+	 * still are). Count physical touches here, not fingers: a touch in
-+	 * the bottom strip is treated as a thumb and wouldn't count. */
-+	if (ntouches == 1 && tp_clickfinger_in_right_corner(tp, only_touch))
++	 * the bottom-right corner (bottom-left in left-handed mode) is a
++	 * right click too (two fingers anywhere still are). Count physical
++	 * touches here, not fingers: a touch in the bottom strip is treated
++	 * as a thumb and wouldn't count. */
++	if (ntouches == 1 && tp_clickfinger_in_right_click_corner(tp, only_touch))
 +		return evdev_usage_from_uint32_t(EVDEV_BTN_RIGHT);
 +
  	/* Only check for finger distance when there are 2 fingers on the

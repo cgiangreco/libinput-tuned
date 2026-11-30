@@ -1,7 +1,7 @@
 pkgbase = libinput-tuned
 	pkgdesc = libinput with touchpad tweaks that remove common annoyances for people coming from Windows
 	pkgver = 1.32.0
-	pkgrel = 1
+	pkgrel = 2
 	url = https://wayland.freedesktop.org/libinput/doc/latest/
 	arch = x86_64
 	license = MIT
@@ -31,7 +31,7 @@ pkgbase = libinput-tuned
 	validpgpkeys = 3C2C43D9447D5938EF4551EBE23B7E70B467F0BF
 	b2sums = 0282e8b3c5b1cd1ac68c0b5d9dba67f60c69e747d28bef5eb911e60687238b0beb7ceb2dac6cad80ad511f8eb8ee461cc58964cbbd529c57b28872ed7666dd71
 	b2sums = 61e424f5864c774a924656da7242e54eb55e7accda35274ffbdf0ea307e63bcd3cc9371a667ccd014bf41c9d5098ab86ed375abf60e1d407043e280d80918bf2
-	b2sums = eb8d091c97f6bab3b55c3275bb3f6a0ca41e09fa05277baa0172ac07d92472f9b3c980a26e7d0e34169c861aefa168eb577dd4b5d792a72aee26a73d46dc4185
+	b2sums = 0466e38ea67c2cf0d2c03b87607ebe968fb1fcd783e5e20d3b0d9ef4b2a4458ddcacabeba5de8eefdb1d0a615911156089a0b932ed1b64a7b6f3939da835a3aa
 
 pkgname = libinput-tuned
 	optdepends = libinput-tools-tuned: debug utilities
