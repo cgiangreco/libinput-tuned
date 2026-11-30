@@ -101,8 +101,11 @@ Status upstream:
 - **Right click in the corner (patch 0002):** not planned upstream.
   [#1381](https://gitlab.freedesktop.org/libinput/libinput/-/work_items/1381) was closed as a duplicate
   of [#1023](https://gitlab.freedesktop.org/libinput/libinput/-/work_items/1023) (button areas and
-  clickfinger at the same time), which libinput declined ("wontfix"). This patch stays the way to
-  get both.
+  clickfinger at the same time), which libinput declined ("wontfix"): libinput deliberately supports
+  one click method at a time, because combining them means every mix of settings (middle-button
+  emulation, left-handed mode, thumbs resting in the button area, gestures) has to be defined,
+  tested and maintained. This patch only covers the common case (right-handed, one finger in the
+  bottom-right corner) and stays the way to get both.
 
 ## License
 
