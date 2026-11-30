@@ -8,8 +8,15 @@ feature, using libinput's feature request template:
 | `0001-two-finger-tap-complete-click.patch` | [libinput #1380](https://gitlab.freedesktop.org/libinput/libinput/-/work_items/1380): Option to disable tap-and-drag for multi-finger taps (two-finger tap + move can activate context menu entries) |
 | `0002-clickfinger-corner-right-click.patch` | [libinput #1381](https://gitlab.freedesktop.org/libinput/libinput/-/work_items/1381): Clickfinger: also allow right click in the bottom-right corner (like Windows precision touchpads) |
 
-If either is accepted, the next step is a merge request that turns the patch into a config option
-with tests and documentation.
+**Outcome (November 2026):** both issues were closed.
+
+- #1380 in favour of [!1510](https://gitlab.freedesktop.org/libinput/libinput/-/merge_requests/1510),
+  an existing merge request that adds a setting to disable multi-finger tap-and-drag.
+- #1381 as a duplicate of [#1023](https://gitlab.freedesktop.org/libinput/libinput/-/work_items/1023)
+  (wontfix): libinput keeps one click method at a time.
+
+The patches were only meant to show the behaviour; a merge request would have needed a config
+option, left-handed and middle-button handling, tests and documentation.
 
 The text as posted is below.
 

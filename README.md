@@ -88,12 +88,21 @@ tap-and-drag),
 [KDE #460102](https://bugs.kde.org/show_bug.cgi?id=460102) and
 [KDE #468231](https://bugs.kde.org/show_bug.cgi?id=468231) (right click with both two fingers and the
 corner). Desktops can only offer settings that libinput provides, so the proper fix is in libinput
-itself. Both changes are proposed upstream as opt-in settings:
+itself. The patches here are a workaround until then: they are always on, because a real on/off
+switch needs a new libinput setting and a toggle in the desktop's settings app.
 
-- [libinput #1380](https://gitlab.freedesktop.org/libinput/libinput/-/work_items/1380): option to
-  disable tap-and-drag for multi-finger taps
-- [libinput #1381](https://gitlab.freedesktop.org/libinput/libinput/-/work_items/1381): clickfinger
-  plus right click in the bottom-right corner
+Status upstream:
+
+- **Two-finger tap (patch 0001):** a proper setting is on its way.
+  [libinput !1510](https://gitlab.freedesktop.org/libinput/libinput/-/merge_requests/1510)
+  ("touchpad: Add a setting to disable multi finger tap-and-drag") is in review; my request
+  [#1380](https://gitlab.freedesktop.org/libinput/libinput/-/work_items/1380) was closed in favour of
+  it. Once it's released and your desktop offers the setting, this patch is no longer needed.
+- **Right click in the corner (patch 0002):** not planned upstream.
+  [#1381](https://gitlab.freedesktop.org/libinput/libinput/-/work_items/1381) was closed as a duplicate
+  of [#1023](https://gitlab.freedesktop.org/libinput/libinput/-/work_items/1023) (button areas and
+  clickfinger at the same time), which libinput declined ("wontfix"). This patch stays the way to
+  get both.
 
 ## License
 
