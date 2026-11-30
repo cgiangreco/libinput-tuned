@@ -5,6 +5,7 @@
 #   ./install.sh --build       Arch: build from source instead of using release packages
 #   ./install.sh --build-only  build the packages but don't install them (used by CI)
 #   ./install.sh --uninstall   go back to your distribution's stock libinput
+#   add --yes (-y) to any of these to accept all package manager prompts
 #
 # Supported: Arch Linux and derivatives (CachyOS, EndeavourOS, Manjaro, ...) and Fedora.
 # Run as your normal user; it asks for sudo when it needs it. Log out and back in afterwards.
@@ -12,17 +13,21 @@ set -euo pipefail
 
 REPO=cgiangreco/libinput-tuned
 RAW="https://raw.githubusercontent.com/$REPO/main"
-MODE=install BUILD_FROM_SOURCE=0
+MODE=install BUILD_FROM_SOURCE=0 YES=0
 
 for arg in "$@"; do
     case "$arg" in
         --build) BUILD_FROM_SOURCE=1 ;;
         --build-only) MODE=build-only BUILD_FROM_SOURCE=1 ;;
         --uninstall) MODE=uninstall ;;
-        -h|--help) sed -n '2,10p' "$0"; exit 0 ;;
+        -y|--yes) YES=1 ;;
+        -h|--help) sed -n '2,11p' "$0"; exit 0 ;;
         *) echo "unknown option: $arg (see --help)"; exit 1 ;;
     esac
 done
+
+# by default pacman/makepkg and dnf ask before installing anything; --yes accepts all
+pm_yes() { [ "$YES" = 1 ] && echo "$1"; return 0; }
 
 say()  { printf '\033[1;34m==> %s\033[0m\n' "$*"; }
 info() { printf '    %s\n' "$*"; }
@@ -59,13 +64,13 @@ source_dir() {
 # ------------------------------------------------------------------ Arch
 arch_uninstall() {
     say "Switching back to the stock libinput"
-    sudo pacman -S --needed libinput libinput-tools
+    sudo pacman -S --needed $(pm_yes --noconfirm) libinput libinput-tools
 }
 
 arch_build() {
     local dir; dir=$(source_dir)
     say "Building from source in $dir"
-    (cd "$dir" && makepkg -sf --noconfirm)
+    (cd "$dir" && makepkg -sf $(pm_yes --noconfirm))
     PKGS=$(cd "$dir" && makepkg --packagelist | grep -v -- "-debug-")   # skip debug symbols package
 }
 
@@ -91,14 +96,14 @@ arch_install() {
     [ "$MODE" = build-only ] && { info "built:"; echo "$PKGS"; return; }
     say "Installing (replaces libinput / libinput-tools)"
     mapfile -t files <<< "$(echo "$PKGS" | sed '/^$/d')"
-    sudo pacman -U "${files[@]}"
+    sudo pacman -U $(pm_yes --noconfirm) "${files[@]}"
 }
 
 # ------------------------------------------------------------------ Fedora
 fedora_uninstall() {
     say "Switching back to Fedora's libinput"
     sudo dnf versionlock delete libinput >/dev/null 2>&1 || true
-    sudo dnf distro-sync -y libinput
+    sudo dnf distro-sync $(pm_yes -y) libinput
 }
 
 fedora_install() {
@@ -108,7 +113,7 @@ fedora_install() {
     # "download" and "builddep" come from dnf5-plugins (dnf5) or dnf-plugins-core (dnf4)
     local plugins=dnf-plugins-core
     dnf --version 2>/dev/null | grep -q '^dnf5' && plugins=dnf5-plugins
-    sudo dnf install -y rpm-build rpmdevtools git python3 "$plugins" >/dev/null
+    sudo dnf install $(pm_yes -y) rpm-build rpmdevtools git python3 "$plugins"
 
     say "Downloading Fedora's libinput source package"
     # dnf5 calls it --srpm, dnf4 --source
@@ -136,7 +141,7 @@ open(spec, "w").write(text)
 EOF
 
     say "Installing build dependencies"
-    sudo dnf builddep -y "$spec" >/dev/null
+    sudo dnf builddep $(pm_yes -y) "$spec"
     say "Building (a few minutes)"
     rpmbuild --define "_topdir $top" -bb --nocheck "$spec" > "$WORK/build.log" 2>&1 ||
         { tail -30 "$WORK/build.log"; die "build failed (patches may not apply to this libinput version)"; }
@@ -144,7 +149,7 @@ EOF
     [ "$MODE" = build-only ] && { info "built:"; printf '    %s\n' "${rpms[@]}"; return; }
 
     say "Installing"
-    sudo dnf install -y "${rpms[@]}"
+    sudo dnf install $(pm_yes -y) "${rpms[@]}"
     info "Fedora updates to libinput will replace this version. To keep it, run:"
     info "  sudo dnf versionlock add libinput"
     info "and re-run this script when you want to update."

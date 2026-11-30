@@ -64,7 +64,7 @@ jobs:
         run: |
           chown -R builder .
           sudo -u builder gpg --keyserver hkps://keyserver.ubuntu.com --recv-keys 3C2C43D9447D5938EF4551EBE23B7E70B467F0BF
-          sudo -u builder ./install.sh --build-only
+          sudo -u builder ./install.sh --build-only --yes
           sudo -u builder makepkg --printsrcinfo > .SRCINFO
           echo "version=$(sed -n 's/^pkgver=//p' PKGBUILD)-$(sed -n 's/^pkgrel=//p' PKGBUILD)" >> "$GITHUB_OUTPUT"
 

@@ -47,7 +47,9 @@ curl -fsSLO https://raw.githubusercontent.com/cgiangreco/libinput-tuned/main/ins
 bash install.sh
 ```
 
-Then log out and back in. Run it as your normal user; it asks for `sudo` when needed.
+Then log out and back in. Run it as your normal user; it asks for `sudo` when needed. Your
+package manager asks before it installs anything, as usual; add `--yes` to accept everything
+automatically.
 
 - **Arch:** installs the packages from the [latest release](https://github.com/cgiangreco/libinput-tuned/releases/latest)
   (`bash install.sh --build` builds them on your machine instead). They replace `libinput` and
