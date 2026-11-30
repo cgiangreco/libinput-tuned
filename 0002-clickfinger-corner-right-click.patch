@@ -1,4 +1,4 @@
-From 0e43ddfbed66845cf181299ab63d8c2ca89871e2 Mon Sep 17 00:00:00 2001
+From 7f505a4dc0a5e30e02516fad738cd275d4a8c5e1 Mon Sep 17 00:00:00 2001
 From: cgiangreco <giangreco.christian@gmail.com>
 Date: Sun, 29 Nov 2026 10:34:53 +0100
 Subject: [PATCH 2/2] touchpad: in clickfinger mode, right click in the
@@ -10,22 +10,24 @@ are used to both "two fingers = right click" and "bottom-right corner =
 right click" (as on Windows) have to choose one of the two click
 methods.
 
-In clickfinger mode, treat a click with a single touch in the
-bottom-right corner as a right click. The corner uses the same geometry
+In clickfinger mode, treat a click with a touch in the bottom-right
+corner as a right click, also when one more finger is on the touchpad
+(resting or moving the pointer), as on Windows. With three or more
+touches the clickfinger rules apply. The corner uses the same geometry
 as the software button areas (bottom 10 mm or 15%, right half). In
 left-handed mode it's the bottom-left corner, as with the software
 buttons. Count physical touches rather than fingers: a touch in the
 bottom strip is usually classified as a possible thumb and would not
 count as a finger.
 ---
- src/evdev-mt-touchpad-buttons.c | 45 ++++++++++++++++++++++++++++++++-
- 1 file changed, 44 insertions(+), 1 deletion(-)
+ src/evdev-mt-touchpad-buttons.c | 46 +++++++++++++++++++++++++++++++++
+ 1 file changed, 46 insertions(+)
 
 diff --git a/src/evdev-mt-touchpad-buttons.c b/src/evdev-mt-touchpad-buttons.c
-index db3a33e8..5b44412f 100644
+index db3a33e8..f42ed9cd 100644
 --- a/src/evdev-mt-touchpad-buttons.c
 +++ b/src/evdev-mt-touchpad-buttons.c
-@@ -1122,13 +1122,42 @@ out:
+@@ -1122,11 +1122,40 @@ out:
  	return within_distance;
  }
  
@@ -62,14 +64,11 @@ index db3a33e8..5b44412f 100644
  {
  	uint32_t button;
  	unsigned int nfingers = 0;
-+	unsigned int ntouches = 0;
++	unsigned int ntouches = 0, ncorner = 0;
  	struct tp_touch *t;
--	struct tp_touch *first = NULL, *second = NULL;
-+	struct tp_touch *first = NULL, *second = NULL, *only_touch = NULL;
+ 	struct tp_touch *first = NULL, *second = NULL;
  	uint32_t button_map[2][3] = {
- 		{ EVDEV_BTN_LEFT, EVDEV_BTN_RIGHT, EVDEV_BTN_MIDDLE },
- 		{ EVDEV_BTN_LEFT, EVDEV_BTN_MIDDLE, EVDEV_BTN_RIGHT },
-@@ -1138,6 +1167,12 @@ tp_clickfinger_set_button(struct tp_dispatch *tp)
+@@ -1138,6 +1167,13 @@ tp_clickfinger_set_button(struct tp_dispatch *tp)
  		if (t->state != TOUCH_BEGIN && t->state != TOUCH_UPDATE)
  			continue;
  
@@ -77,21 +76,24 @@ index db3a33e8..5b44412f 100644
 +		 * a finger pressing in the bottom corner is usually classified
 +		 * as a (possible) thumb */
 +		ntouches++;
-+		only_touch = t;
++		if (tp_clickfinger_in_right_click_corner(tp, t))
++			ncorner++;
 +
  		if (tp_thumb_ignored(tp, t))
  			continue;
  
-@@ -1152,6 +1187,14 @@ tp_clickfinger_set_button(struct tp_dispatch *tp)
+@@ -1152,6 +1188,16 @@ tp_clickfinger_set_button(struct tp_dispatch *tp)
  			second = t;
  	}
  
-+	/* Windows-like: in clickfinger mode a click with a single touch in
-+	 * the bottom-right corner (bottom-left in left-handed mode) is a
-+	 * right click too (two fingers anywhere still are). Count physical
-+	 * touches here, not fingers: a touch in the bottom strip is treated
-+	 * as a thumb and wouldn't count. */
-+	if (ntouches == 1 && tp_clickfinger_in_right_click_corner(tp, only_touch))
++	/* Windows-like: in clickfinger mode a click with a touch in the
++	 * bottom-right corner (bottom-left in left-handed mode) is a right
++	 * click too, also with one more finger on the touchpad, e.g. resting
++	 * or moving the pointer (two fingers anywhere still are a right click
++	 * anyway). With three or more touches the clickfinger rules apply.
++	 * Count physical touches here, not fingers: a touch in the bottom
++	 * strip is treated as a thumb and wouldn't count. */
++	if (ncorner > 0 && ntouches <= 2)
 +		return evdev_usage_from_uint32_t(EVDEV_BTN_RIGHT);
 +
  	/* Only check for finger distance when there are 2 fingers on the

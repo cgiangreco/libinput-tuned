@@ -19,9 +19,11 @@ Windows. One-finger tap-and-drag still works.
 
 **2. The bottom-right corner is a right click, also with "two-finger click" enabled.**
 libinput makes you choose between *two fingers anywhere* and *the bottom-right corner* for right
-clicks; Windows does both. With two-finger click enabled, a one-finger press in the bottom-right
-corner (bottom 10 mm, right half) is now a right click too. With the left-handed setting on, it's
-the bottom-left corner, just like libinput's own corner buttons.
+clicks; Windows does both. With two-finger click enabled, a press in the bottom-right corner
+(bottom 10 mm, right half) is now a right click too, also when another finger rests on the touchpad,
+as on Windows. With the left-handed setting on, it's the bottom-left corner, just like libinput's own
+corner buttons. One thing to know: libinput can't tell which finger pressed, so a click with a thumb
+*resting* in that corner is a right click too.
 
 ## Which desktops does it work with?
 
@@ -105,8 +107,9 @@ Status upstream:
   clickfinger at the same time), which libinput declined ("wontfix"): libinput deliberately supports
   one click method at a time, because combining them means every mix of settings (middle-button
   emulation, left-handed mode, thumbs resting in the button area, gestures) has to be defined,
-  tested and maintained. This patch only covers the common case (one finger in the bottom-right
-  corner, or bottom-left in left-handed mode) and stays the way to get both.
+  tested and maintained. This patch only covers the common case (a press in the bottom-right
+  corner, or bottom-left in left-handed mode, with at most one more finger on the touchpad) and stays
+  the way to get both.
 
 ## License
 
