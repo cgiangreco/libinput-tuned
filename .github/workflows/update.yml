@@ -40,8 +40,9 @@ jobs:
         run: |
           git config --global --add safe.directory "$PWD"
           current=$(sed -n 's/^pkgver=//p' PKGBUILD)
+          # x.y.9NN tags are upstream's pre-releases (RCs); skip them, only follow stable releases
           latest=$(git ls-remote --tags https://gitlab.freedesktop.org/libinput/libinput.git |
-            sed -n 's|.*refs/tags/\([0-9]\+\.[0-9]\+\.[0-9]\+\)$|\1|p' | sort -V | tail -1)
+            sed -n 's|.*refs/tags/\([0-9]\+\.[0-9]\+\.[0-9]\+\)$|\1|p' | grep -v '\.9[0-9][0-9]$' | sort -V | tail -1)
           echo "current=$current latest=$latest"
           echo "current=$current" >> "$GITHUB_OUTPUT"
           echo "latest=$latest" >> "$GITHUB_OUTPUT"
