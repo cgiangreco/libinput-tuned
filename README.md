@@ -71,10 +71,10 @@ with the patches, publishes it here, and opens an issue if a patch needs adjusti
 
 ### Other distributions
 
-The patches are written against **libinput 1.32.0** and only touch
+The patches are written against **libinput 1.33.1** and only touch
 `src/evdev-mt-touchpad-tap.c` and `src/evdev-mt-touchpad-buttons.c`. Apply them to your
 distribution's libinput source package and rebuild it. Skip the test suite (`--nocheck` or similar):
-libinput's tests check two-finger tap-and-drag, which the first patch removes on purpose.
+libinput's tests check the default multi-finger drag setting, which the first patch changes on purpose.
 
 ## Disclaimer
 
@@ -98,11 +98,12 @@ switch needs a new libinput setting and a toggle in the desktop's settings app.
 
 Status upstream:
 
-- **Two-finger tap (patch 0001):** a proper setting is on its way.
-  [libinput !1510](https://gitlab.freedesktop.org/libinput/libinput/-/merge_requests/1510)
-  ("touchpad: Add a setting to disable multi finger tap-and-drag") is in review; my request
-  [#1380](https://gitlab.freedesktop.org/libinput/libinput/-/work_items/1380) was closed in favour of
-  it. Once it's released and your desktop offers the setting, this patch is no longer needed.
+- **Two-finger tap (patch 0001):** upstream added the setting in libinput 1.33
+  ([!1510](https://gitlab.freedesktop.org/libinput/libinput/-/merge_requests/1510), "multi-finger
+  drag"), but it defaults to on. The patch now only changes that default to one-finger tap-and-drag,
+  so it works without any desktop setting. Once your desktop offers the setting you can drop the patch
+  and turn multi-finger drag off there. For libinput older than 1.33 the earlier version of the patch
+  is needed (see the git history).
 - **Right click in the corner (patch 0002):** not planned upstream.
   [#1381](https://gitlab.freedesktop.org/libinput/libinput/-/work_items/1381) was closed as a duplicate
   of [#1023](https://gitlab.freedesktop.org/libinput/libinput/-/work_items/1023) (button areas and
