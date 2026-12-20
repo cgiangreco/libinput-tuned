@@ -64,7 +64,6 @@ jobs:
         if: steps.check.outputs.update == 'true' || inputs.release_current
         run: |
           chown -R builder .
-          sudo -u builder gpg --keyserver hkps://keyserver.ubuntu.com --recv-keys 3C2C43D9447D5938EF4551EBE23B7E70B467F0BF
           sudo -u builder ./install.sh --build-only --yes
           sudo -u builder makepkg --printsrcinfo > .SRCINFO
           echo "version=$(sed -n 's/^pkgver=//p' PKGBUILD)-$(sed -n 's/^pkgrel=//p' PKGBUILD)" >> "$GITHUB_OUTPUT"
@@ -106,7 +105,7 @@ jobs:
           ssh-keyscan aur.archlinux.org >> ~/.ssh/known_hosts 2>/dev/null
           export GIT_SSH_COMMAND="ssh -i ~/.ssh/aur -o IdentitiesOnly=yes"
           git clone ssh://aur@aur.archlinux.org/libinput-tuned.git /tmp/aur
-          cp PKGBUILD .SRCINFO 0*.patch /tmp/aur/
+          cp -r PKGBUILD .SRCINFO 0*.patch keys /tmp/aur/
           cd /tmp/aur
           git config user.name "cgiangreco"
           git config user.email "giangreco.christian@gmail.com"

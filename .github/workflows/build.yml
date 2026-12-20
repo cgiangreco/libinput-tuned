@@ -21,7 +21,6 @@ jobs:
       - name: Build
         run: |
           chown -R builder .
-          sudo -u builder gpg --keyserver hkps://keyserver.ubuntu.com --recv-keys 3C2C43D9447D5938EF4551EBE23B7E70B467F0BF
           sudo -u builder ./install.sh --build-only --yes
 
   fedora:

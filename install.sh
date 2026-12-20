@@ -70,6 +70,8 @@ arch_uninstall() {
 arch_build() {
     local dir; dir=$(source_dir)
     say "Building from source in $dir"
+    # the release tags are signed; import the signing keys shipped with the PKGBUILD (no keyserver needed)
+    if [ -d "$dir/keys/pgp" ]; then gpg --batch --quiet --import "$dir"/keys/pgp/*.asc; fi
     (cd "$dir" && makepkg -sf $(pm_yes --noconfirm))
     PKGS=$(cd "$dir" && makepkg --packagelist | grep -v -- "-debug-")   # skip debug symbols package
 }

@@ -48,6 +48,7 @@ b2sums=('0282e8b3c5b1cd1ac68c0b5d9dba67f60c69e747d28bef5eb911e60687238b0beb7ceb2
         '39b7283eadeba7b09ae15b0dae9e2d820848b2f8e0f4f1f301889996e79f9a671dee7c0dffd726d5f31562514d981d820da98d82ccd09644b8dcd39aeb48cecf')
 validpgpkeys=(
   3C2C43D9447D5938EF4551EBE23B7E70B467F0BF # Peter Hutterer (Who-T) <office@who-t.net>
+  0365461DD812EA3A40C43C62D7D87F1F4D766DC1 # Peter Hutterer <peter.hutterer@who-t.net>
 )
 
 prepare() {
